@@ -1,9 +1,0 @@
-/*
-  Access-Control-Allow-Origin: *
-
-{% for p in packages %}
-/{{p.file}}.html
-  Content-Disposition: attachment; filename="{{p.file}}"
-  Location: https://github.com/{{repo}}/releases/download/{{p.tag}}/{{p.file}}
-
-{% endfor %}

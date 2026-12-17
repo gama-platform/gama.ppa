@@ -8,9 +8,9 @@ It is triggered by either a `workflow_dispatch` or a `workflow_call` event, both
 To see how to install these packages on your system, head over to the [ppa web page](https://ppa.gama-platform.org).
 
 
-- gama-platform - [GAMA_2026.12.1_Linux.deb](https://ppa.gama-platform.org/./GAMA_2026.12.1_Linux.deb.html)
+- gama-platform - [GAMA_2026.12.1_Linux.deb](https://ppa.gama-platform.org/download/2026.12.1/GAMA_2026.12.1_Linux.deb)
 
-- gama-platform-jdk - [GAMA_2026.12.1_Linux_with_JDK.deb](https://ppa.gama-platform.org/./GAMA_2026.12.1_Linux_with_JDK.deb.html)
+- gama-platform-jdk - [GAMA_2026.12.1_Linux_with_JDK.deb](https://ppa.gama-platform.org/download/2026.12.1/GAMA_2026.12.1_Linux_with_JDK.deb)
 
 
 

@@ -1,3 +1,5 @@
+import os
+
 import apt_pkg
 
 from jinja2 import Template 
@@ -15,8 +17,8 @@ with open('Packages', 'r') as f:
             "version": pkg['Version'],
             "description": pkg['Description'],
             "architecture": pkg['Architecture'],
-            "file": pkg['Filename'],
-            "debfile": pkg['Filename'][2:-5]
+            "file": pkg['Filename'].removeprefix("./"),
+            "debfile": os.path.basename(pkg['Filename'])
         }
 
         if pkg['Package'].endswith('alpha'):

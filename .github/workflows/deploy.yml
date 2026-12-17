@@ -23,6 +23,11 @@ env:
 permissions:
   contents: write
 
+# Adds pipefail to the default options of Github
+defaults:
+  run:
+    shell: bash
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -41,12 +46,13 @@ jobs:
           is_pre_release="$(gh api "repos/$REPOSITORY/releases/tags/$TAG" --jq .prerelease)"
           echo "is_pre_release=$is_pre_release" | tee -a "$GITHUB_OUTPUT"
 
-      - name: Clear alpha packages from `Packages` file and repository
+      - name: Clear alpha packages from `Packages` file
         run: |
           /usr/bin/python3 scripts/clear_alpha_packages.py
 
       - name: Download deb file from gama-platform/gama
-        run: gh release download "$TAG" --repo "$REPOSITORY" --pattern "*.deb"
+        # Same path as in the release, see __site/_redirects
+        run: gh release download "$TAG" --repo "$REPOSITORY" --pattern "*.deb" --dir "download/$TAG"
 
       - name: Creating the `Packages`, `Packages.gz` and `Release` files
         run: |
@@ -58,7 +64,6 @@ jobs:
           else
             dpkg-scanpackages --multiversion . > Packages
           fi
-          sed -i "s|^Filename: .*\.deb$|&.html|" Packages
           cat Packages
 
           gzip -k -f Packages
@@ -66,14 +71,11 @@ jobs:
         env:
           IS_PRE_RELEASE: ${{ steps.pre_release_check.outputs.is_pre_release }}
 
-      - name: Setup redirections to https://github.com/${{ env.REPOSITORY }}/releases
-        run: /usr/bin/python3 scripts/setup_redirections.py "$REPOSITORY"
-
       - name: Updating index and README
         run: /usr/bin/python3 scripts/setup_index_and_readme.py
 
       - name: remove downloaded deb files
-        run: rm *.deb
+        run: rm -r download
       
       - name: Commit new files
         uses: EndBug/add-and-commit@v11

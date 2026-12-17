@@ -1,0 +1,2 @@
+# Packages are stored in the Github releases of GAMA, only the index is hosted here
+/download/*  https://github.com/gama-platform/gama/releases/download/:splat  302

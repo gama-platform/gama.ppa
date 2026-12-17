@@ -5,7 +5,7 @@ Maintainer: GAMA Team <gama-platform@googlegroups.com>
 Depends: openjdk-25-jdk
 Conflicts: gama-platform-jdk
 Replaces: gama-platform-jdk
-Filename: ./GAMA_2026.12.1_Linux.deb.html
+Filename: ./download/2026.12.1/GAMA_2026.12.1_Linux.deb
 Size: 250423514
 MD5sum: 4d1da91a6ad64da3cef89aed9a8d2853
 SHA1: c845c449611141ae64255ecd2e68c9d275f8bf9d
@@ -19,7 +19,7 @@ Architecture: amd64
 Maintainer: GAMA Team <gama-platform@googlegroups.com>
 Conflicts: gama-platform
 Replaces: gama-platform
-Filename: ./GAMA_2026.12.1_Linux_with_JDK.deb.html
+Filename: ./download/2026.12.1/GAMA_2026.12.1_Linux_with_JDK.deb
 Size: 366489364
 MD5sum: 18f5b50b38fdbe496dd4ed4385c6a77f
 SHA1: ef312ec9fa69ad55b917bec70ec3a709eb56c1e5
