@@ -1,58 +1,29 @@
 Package: gama-platform
-Version: 2025.6.4
+Version: 2026.12.1
 Architecture: amd64
 Maintainer: GAMA Team <gama-platform@googlegroups.com>
-Depends: openjdk-21-jdk
+Depends: openjdk-25-jdk
 Conflicts: gama-platform-jdk
 Replaces: gama-platform-jdk
-Filename: ./GAMA_2025.06.4_Linux.deb.html
-Size: 176551464
-MD5sum: 28b48386646664b405196573e1bdf641
-SHA1: 68003b1f633ed211db547b1345a571d81762fb50
-SHA256: c787f16a0044a135debe925cf39f1642163894bb1471d07a91e9e8a048e3b497
+Filename: ./GAMA_2026.12.1_Linux.deb.html
+Size: 250423514
+MD5sum: 4d1da91a6ad64da3cef89aed9a8d2853
+SHA1: c845c449611141ae64255ecd2e68c9d275f8bf9d
+SHA256: eb611b2cc67aabe1c3c99e4a6a3054dac4e3cc9e8257d22135aefab590c5ac68
 Homepage: https://gama-platform.org
 Description: GAMA is a modeling and simulation development environment for building spatially explicit agent-based simulations
 
 Package: gama-platform-jdk
-Version: 2025.6.4
+Version: 2026.12.1
 Architecture: amd64
 Maintainer: GAMA Team <gama-platform@googlegroups.com>
 Conflicts: gama-platform
 Replaces: gama-platform
-Filename: ./GAMA_2025.06.4_Linux_with_JDK.deb.html
-Size: 357895510
-MD5sum: eb1b5001d211d17d84bd537df6b8d3c3
-SHA1: 136165616f3919ebaaca3205f967ddbdd14173a6
-SHA256: 8de28a186149fa13f012e7443a54fd5c956ebe6a443ce2d7e8834012890f78a0
-Homepage: https://gama-platform.org
-Description: GAMA is a modeling and simulation development environment for building spatially explicit agent-based simulations
-
-Package: gama-platform-alpha
-Version: 2025.9.0-SNAPSHOT
-Architecture: amd64
-Maintainer: GAMA Team <gama-platform@googlegroups.com>
-Depends: openjdk-21-jdk
-Conflicts: gama-platform-jdk
-Replaces: gama-platform-jdk
-Filename: ./GAMA_2025.09.0_Linux_17.09.25_860732f.deb.html
-Size: 183736106
-MD5sum: db04b4ee28b4a20b929cbdeced74a6cc
-SHA1: 7697615b5cecfec72590d5938fda618b9a0dc9f1
-SHA256: 271846f2c4825b6a0bfe16e6d7eddbb48b751734785996813cb7101d9f03f16b
-Homepage: https://gama-platform.org
-Description: GAMA is a modeling and simulation development environment for building spatially explicit agent-based simulations
-
-Package: gama-platform-jdk-alpha
-Version: 2025.9.0-SNAPSHOT
-Architecture: amd64
-Maintainer: GAMA Team <gama-platform@googlegroups.com>
-Conflicts: gama-platform
-Replaces: gama-platform
-Filename: ./GAMA_2025.09.0_Linux_with_JDK_17.09.25_860732f.deb.html
-Size: 365015354
-MD5sum: 8ad62815cfc9b6ddee39ee5897ed1707
-SHA1: 04c8836f47a26266ada4eab3244c2a4abe8a7cca
-SHA256: 9a5af537809ac22798d19be3599d950d69ad9416f876c03805c9407300571989
+Filename: ./GAMA_2026.12.1_Linux_with_JDK.deb.html
+Size: 366489364
+MD5sum: 18f5b50b38fdbe496dd4ed4385c6a77f
+SHA1: ef312ec9fa69ad55b917bec70ec3a709eb56c1e5
+SHA256: 41127ce378454c6eb3b590140bbb7fa1a35cde6213f8c4323829af08cef413af
 Homepage: https://gama-platform.org
 Description: GAMA is a modeling and simulation development environment for building spatially explicit agent-based simulations
 

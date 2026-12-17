@@ -1,6 +1,6 @@
 # gama.ppa
 
-This action creates a GitHub Pages site using Jekyll and CloudFlare Pages.
+This action creates a Debian repository using Jekyll and CloudFlare Pages.
 It is triggered by either a `workflow_dispatch` or a `workflow_call` event, both with the `tag` input referring to the tag attached to the release you wish to publish.
 
 ## Latest packages 🟢
@@ -8,22 +8,11 @@ It is triggered by either a `workflow_dispatch` or a `workflow_call` event, both
 To see how to install these packages on your system, head over to the [ppa web page](https://ppa.gama-platform.org).
 
 
-- gama-platform - [GAMA_2025.06.4_Linux.deb](https://ppa.gama-platform.org/./GAMA_2025.06.4_Linux.deb.html)
+- gama-platform - [GAMA_2026.12.1_Linux.deb](https://ppa.gama-platform.org/./GAMA_2026.12.1_Linux.deb.html)
 
-- gama-platform-jdk - [GAMA_2025.06.4_Linux_with_JDK.deb](https://ppa.gama-platform.org/./GAMA_2025.06.4_Linux_with_JDK.deb.html)
-
-
+- gama-platform-jdk - [GAMA_2026.12.1_Linux_with_JDK.deb](https://ppa.gama-platform.org/./GAMA_2026.12.1_Linux_with_JDK.deb.html)
 
 
-## Pre-release/alpha packages ⚠️
-
-> [!IMPORTANT]
-> The following packages are unstable and thus not recommended for normal use.
-
-
-- gama-platform-alpha - [GAMA_2025.09.0_Linux_17.09.25_860732f.deb](https://ppa.gama-platform.org/./GAMA_2025.09.0_Linux_17.09.25_860732f.deb.html)
-
-- gama-platform-jdk-alpha - [GAMA_2025.09.0_Linux_with_JDK_17.09.25_860732f.deb](https://ppa.gama-platform.org/./GAMA_2025.09.0_Linux_with_JDK_17.09.25_860732f.deb.html)
 
 
 
@@ -44,4 +33,5 @@ To see how to install these packages on your system, head over to the [ppa web p
 sudo apt update
 sudo apt install ca-certificates
 echo "deb [trusted=yes] https://ppa.gama-platform.org ./" | sudo tee -a /etc/apt/sources.list
+sudo apt update
 ``` 
