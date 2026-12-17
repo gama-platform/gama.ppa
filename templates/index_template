@@ -131,13 +131,13 @@
         <button class="copy-button" onclick="copyCode()">Copy</button><code class="copied-code">
 sudo apt update
 sudo apt install ca-certificates
-echo "deb [trusted=yes] https://ppa.gama-platform.org ./" | tee -a /etc/apt/sources.list</code>
-sudo apt update
+echo "deb [trusted=yes] https://ppa.gama-platform.org ./" | sudo tee -a /etc/apt/sources.list
+sudo apt update</code>
     </pre>
 
     <hr>
 
-    {% if pre_release %}
+    {% if alpha_packages %}
     <h2>alpha packages</h2>
 
     <p>The following apt packages can be installed the same way as the usual ones, however these are unstable and thus not recommended</p>
@@ -159,7 +159,7 @@ sudo apt update
 
     <h2>All Versions</h2>
     <div class="file-list">
-    {% for p in all_packages%}$
+    {% for p in all_packages %}
     <div class="file-list-item"><a href="{{ p.file }}">{{ p.debfile }}</a><br></div>
     {% endfor %}
     </div>

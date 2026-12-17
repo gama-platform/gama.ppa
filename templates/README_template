@@ -1,6 +1,6 @@
 # gama.ppa
 
-This action creates a GitHub Pages site using Jekyll and CloudFlare Pages.
+This action creates a Debian repository using Jekyll and CloudFlare Pages.
 It is triggered by either a `workflow_dispatch` or a `workflow_call` event, both with the `tag` input referring to the tag attached to the release you wish to publish.
 
 ## Latest packages 🟢
@@ -12,7 +12,7 @@ To see how to install these packages on your system, head over to the [ppa web p
 {% endfor %}
 
 
-{% if pre_release %}
+{% if alpha_packages %}
 ## Pre-release/alpha packages ⚠️
 
 > [!IMPORTANT]
@@ -40,4 +40,5 @@ To see how to install these packages on your system, head over to the [ppa web p
 sudo apt update
 sudo apt install ca-certificates
 echo "deb [trusted=yes] https://ppa.gama-platform.org ./" | sudo tee -a /etc/apt/sources.list
+sudo apt update
 ``` 

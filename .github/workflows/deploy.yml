@@ -1,5 +1,5 @@
 name: Update repository
-run-name: Plublish ${{ inputs.tag }} to repository
+run-name: Publish ${{ inputs.tag }} to repository
 
 on:
   workflow_dispatch: 
@@ -17,6 +17,11 @@ on:
 
 env:
   REPOSITORY: gama-platform/gama
+  TAG: ${{ inputs.tag }}
+  GH_TOKEN: ${{ github.token }}
+
+permissions:
+  contents: write
 
 jobs:
   deploy:
@@ -25,95 +30,53 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y gnupg
-
-          pip install Jinja2
+          sudo apt-get install -y dpkg-dev apt-utils python3-apt python3-jinja2
 
       - name: Checkout repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Check if ${{ inputs.tag }} is a pre-release
         id: pre_release_check
-        run: | 
-          body="$(curl https://api.github.com/repos/${{ env.REPOSITORY }}/releases)"
-          pre="$(jq -r 'map(select(.prerelease)) | first | .tag_name' <<< "$body")"
-
-          echo "pre: $pre"
-
-          if [[ "${{ inputs.tag }}" == "$pre" ]]; then 
-            echo "is_pre_release=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "is_pre_release=false" >> "$GITHUB_OUTPUT"
-          fi
+        run: |
+          is_pre_release="$(gh api "repos/$REPOSITORY/releases/tags/$TAG" --jq .prerelease)"
+          echo "is_pre_release=$is_pre_release" | tee -a "$GITHUB_OUTPUT"
 
       - name: Clear alpha packages from `Packages` file and repository
         run: |
-          python scripts/clear_alpha_packages.py
+          /usr/bin/python3 scripts/clear_alpha_packages.py
 
       - name: Download deb file from gama-platform/gama
-        uses: robinraju/release-downloader@v1.8
-        id: download
-        with:
-          repository: gama-platform/gama
-          tag: ${{ inputs.tag }}
-          fileName: "*.deb"
-          tarBall: false
-          zipBall: false
+        run: gh release download "$TAG" --repo "$REPOSITORY" --pattern "*.deb"
 
       - name: Creating the `Packages`, `Packages.gz` and `Release` files
         run: |
-          if [[ "${{ steps.pre_release_check.outputs.is_pre_release }}" == "false" ]]; then 
-            dpkg-scanpackages --multiversion . > Packages
-          
-            echo '${{ steps.download.outputs.downloaded_files }}' | jq -r '.[]' | while read -r f; do 
-              echo file: $f
-              echo run: sed -i "s|Filename: ./$(basename $f)|Filename: ./$(basename $f).html|g" Packages
-              sed -i "s|Filename: ./$(basename $f)|Filename: ./$(basename $f).html|g" Packages
-            done
-
+          if [[ "$IS_PRE_RELEASE" == "true" ]]; then
+            # Add the pre-release next to the current stable packages
+            dpkg-scanpackages --multiversion . | sed "s|^Package: .*|&-alpha|" > new_packages
+            cat new_packages >> Packages
+            rm new_packages
           else
-            echo '${{ steps.download.outputs.downloaded_files }}' | jq -r '.[]' | while read -r f; do 
-              filename=$(basename $f)
-              dpkg-scanpackages --multiversion $filename > Packages_${filename}
-
-              echo file: $filename - Packages_${filename}
-              echo run: sed -i "s|Filename: $f|Filename: ./$filename.html|g" Packages_${filename}
-                        sed -i "s|Filename: $f|Filename: ./$filename.html|g" Packages_${filename}
-              
-              echo run: sed -i "s|Package: \(.*\)|Package: \1-alpha|g" Packages_${filename}
-                        sed -i "s|Package: \(.*\)|Package: \1-alpha|g" Packages_${filename}
-
-              cat Packages_${filename}
-            done
-
-            cat Packages_* >> Packages
-            rm Packages_*
+            dpkg-scanpackages --multiversion . > Packages
           fi
+          sed -i "s|^Filename: .*\.deb$|&.html|" Packages
+          cat Packages
 
           gzip -k -f Packages
           apt-ftparchive release . > Release
+        env:
+          IS_PRE_RELEASE: ${{ steps.pre_release_check.outputs.is_pre_release }}
 
-      - name: Setup redirections to https://github.com/${{ env.REPOSITORY }}/releases/download/${{ inputs.tag }}
-        if: steps.pre_release_check.outputs.is_pre_release == 'false'
-        run: python scripts/setup_redirections.py ${{ env.REPOSITORY }} ${{ inputs.tag }}
-         
-      - name: Setup redirections to https://github.com/${{ env.REPOSITORY }}/releases/download/${{ inputs.tag }} pre-releases
-        if: steps.pre_release_check.outputs.is_pre_release == 'true'
-        run: python scripts/setup_redirections.py -p ${{ env.REPOSITORY }} ${{ inputs.tag }}
+      - name: Setup redirections to https://github.com/${{ env.REPOSITORY }}/releases
+        run: /usr/bin/python3 scripts/setup_redirections.py "$REPOSITORY"
 
       - name: Updating index and README
-        if: steps.pre_release_check.outputs.is_pre_release == 'false'
-        run: python scripts/setup_index_and_readme.py ${{ inputs.tag }} 
-
-      - name: Updating index and README with pre-release
-        if: steps.pre_release_check.outputs.is_pre_release == 'true'
-        run: python scripts/setup_index_and_readme.py ${{ inputs.tag }} -p '${{ steps.download.outputs.downloaded_files }}'
+        run: /usr/bin/python3 scripts/setup_index_and_readme.py
 
       - name: remove downloaded deb files
         run: rm *.deb
       
       - name: Commit new files
-        uses: EndBug/add-and-commit@v9
+        uses: EndBug/add-and-commit@v11
         with:
           add: "."
           author_email: ${{ secrets.BOT_GH_EMAIL }}

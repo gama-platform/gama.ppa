@@ -1,72 +1,42 @@
 import glob
-import sys
 import os
+import sys
 
 import apt_pkg
 
-from jinja2 import Template 
+from jinja2 import Template
+
+# This script redirects each package of the `Packages` file to its Github release:
+# 1. With the _headers file (used by apt)
+# 2. With a html page per package (used by browsers)
+# and removes the html pages of the packages which aren't in the repository anymore
 
 apt_pkg.init()
 
-args = sys.argv[1:]
-
-pre_release = False
-p_flag_index = -1
-
-for i, a in enumerate(args):
-    if pre_release:
-        pass
-    if a == "-p" or a == "--pre-release":
-        pre_release = True
-        p_flag_index = i
-
-if pre_release:
-    args.pop(p_flag_index)
-
-
-if (len(args) < 2):
-    print(f"usage: python {sys.argv[0]} [-p|--pre-release] <repository> <tag>")
-    print( "    -p, --pre-release: use this flag to indicate that the tag is a pre-release")
+if len(sys.argv) != 2:
+    print(f"usage: python {sys.argv[0]} <repository>")
     exit(1)
 
-files = glob.glob("*.deb")
-repo = args[0]
-tag = args[1] # for the stable version
-alpha_tag = None 
+repo = sys.argv[1]
+packages = []
 
-if pre_release: # if this is a pre-release, then give tag the value of the current stable version
-    alpha_tag = tag
-    with open("Packages", "r") as fp:
-        for p in apt_pkg.TagFile(fp):
-            if not p["Package"].endswith("alpha"): # get the latest stable version
-                tag = p["Version"]
-                break
+with open("Packages", "r") as fp:
+    for p in apt_pkg.TagFile(fp):
+        file = os.path.basename(p["Filename"]).removesuffix(".html")
+        # GAMA_<tag>_Linux[...].deb
+        # The version of the package can't be used as tag: it is 2025.6.4 for the release 2025.06.4
+        packages.append({"file": file, "tag": file.split("_")[1]})
 
+for old_page in glob.glob("*.deb.html"):
+    os.remove(old_page)
 
 with open("templates/_headers_template", "r") as f:
-    template_header = Template(f.read())
+    headers = Template(f.read()).render(repo=repo, packages=packages)
+with open("__site/_headers", "w") as fw:
+    fw.write(headers)
 
-    alpha_packages = []
-    latest_packages = []
-
-    if pre_release:
-        latest_packages = [ d[:-5] for d in glob.glob("*.deb.html") ]
-        alpha_packages = glob.glob("*.deb")
-    else:
-        latest_packages = glob.glob("*.deb")
-    
-
-    with open("__site/_headers", "w") as fw:
-        fw.write(template_header.render(
-            latest_packages=latest_packages, 
-            alpha_packages=alpha_packages,
-            repo=repo,
-            tag=tag,
-            alpha_tag=alpha_tag
-        ))
-
-for deb in files:
-    with open("templates/package_template", "r") as f:
-        template_deb_file = Template(f.read())
-        with open(f"{deb}.html", "w") as fw:
-            fw.write(template_deb_file.render(repo=repo, tag=tag, file=deb))
+with open("templates/package_template", "r") as f:
+    template_deb_file = Template(f.read())
+for p in packages:
+    with open(f"{p['file']}.html", "w") as fw:
+        fw.write(template_deb_file.render(repo=repo, tag=p["tag"], file=p["file"]))
