@@ -1,19 +1,19 @@
 name: Update repository
 run-name: Publish ${{ inputs.tag }} to repository
 
+# Started by the release workflow of gama-platform/gama, through the GitHub API
 on:
-  workflow_dispatch: 
+  workflow_dispatch:
     inputs:
       tag:
         description: "Release tag name"
         required: true
         type: string
-  workflow_call:
-    inputs:
-      tag:
-        description: "Release tag name"
-        required: true
-        type: string
+
+# Runs one after the other, each one reads the index committed by the previous one
+concurrency:
+  group: update-repository
+  cancel-in-progress: false
 
 env:
   REPOSITORY: gama-platform/gama
@@ -35,52 +35,29 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y dpkg-dev apt-utils python3-apt python3-jinja2
+          sudo apt-get install -y dpkg-dev apt-utils python3-jinja2
 
       - name: Checkout repo
         uses: actions/checkout@v7
 
-      - name: Check if ${{ inputs.tag }} is a pre-release
-        id: pre_release_check
-        run: |
-          is_pre_release="$(gh api "repos/$REPOSITORY/releases/tags/$TAG" --jq .prerelease)"
-          echo "is_pre_release=$is_pre_release" | tee -a "$GITHUB_OUTPUT"
+      - name: Download the packages of ${{ inputs.tag }}
+        # Same path as in the release, see public/_redirects
+        run: gh release download "$TAG" --repo "$REPOSITORY" --pattern "*.deb" --dir "public/download/$TAG"
 
-      - name: Clear alpha packages from `Packages` file
+      - name: Update the repository index
         run: |
-          /usr/bin/python3 scripts/clear_alpha_packages.py
-
-      - name: Download deb file from gama-platform/gama
-        # Same path as in the release, see __site/_redirects
-        run: gh release download "$TAG" --repo "$REPOSITORY" --pattern "*.deb" --dir "download/$TAG"
-
-      - name: Creating the `Packages`, `Packages.gz` and `Release` files
-        run: |
-          if [[ "$IS_PRE_RELEASE" == "true" ]]; then
-            # Add the pre-release next to the current stable packages
-            dpkg-scanpackages --multiversion . | sed "s|^Package: .*|&-alpha|" > new_packages
-            cat new_packages >> Packages
-            rm new_packages
+          if [[ "$(gh api "repos/$REPOSITORY/releases/tags/$TAG" --jq .prerelease)" == "true" ]]; then
+            /usr/bin/python3 scripts/update_repository.py public --pre-release
           else
-            dpkg-scanpackages --multiversion . > Packages
+            /usr/bin/python3 scripts/update_repository.py public
           fi
-          cat Packages
+          # Otherwise the next run on this checkout would index these packages again
+          rm -r public/download
 
-          gzip -k -f Packages
-          apt-ftparchive release . > Release
-        env:
-          IS_PRE_RELEASE: ${{ steps.pre_release_check.outputs.is_pre_release }}
-
-      - name: Updating index and README
-        run: /usr/bin/python3 scripts/setup_index_and_readme.py
-
-      - name: remove downloaded deb files
-        run: rm -r download
-      
       - name: Commit new files
         uses: EndBug/add-and-commit@v11
         with:
-          add: "."
+          add: "public"
           author_email: ${{ secrets.BOT_GH_EMAIL }}
           author_name: ${{ secrets.BOT_GH_NAME }}
           committer_name: ${{ secrets.BOT_GH_NAME }}

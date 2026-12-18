@@ -1,37 +1,36 @@
 # gama.ppa
 
-This action creates a Debian repository using Jekyll and CloudFlare Pages.
-It is triggered by either a `workflow_dispatch` or a `workflow_call` event, both with the `tag` input referring to the tag attached to the release you wish to publish.
+Debian/Ubuntu repository of the [GAMA platform](https://gama-platform.org), served on https://ppa.gama-platform.org.
 
-## Latest packages 🟢
+## Install GAMA
 
-To see how to install these packages on your system, head over to the [ppa web page](https://ppa.gama-platform.org).
-
-
-- gama-platform - [GAMA_2026.12.1_Linux.deb](https://ppa.gama-platform.org/download/2026.12.1/GAMA_2026.12.1_Linux.deb)
-
-- gama-platform-jdk - [GAMA_2026.12.1_Linux_with_JDK.deb](https://ppa.gama-platform.org/download/2026.12.1/GAMA_2026.12.1_Linux_with_JDK.deb)
-
-
-
-
-
-- - -
-
-# Instructions to host this PPA
-
-- Go to your CloudFlare dashboard
-- Click on `Workers & Pages`, then `Pages` and `Connect to git`
-- Select the repository
-- Set framework as `Jekyll`
-- Set build command as `jekyll build && mv __site/* _site` to enable the use of redirects and headers
-- Set the following secrets: 
-    - `BOT_GH_EMAIL` (the email of the bot account)
-    - `BOT_GH_NAME` (the name of the bot account)
-- Trigger the action and you are good to go 🎉! To add the repository do the following commands:
 ```bash
 sudo apt update
 sudo apt install ca-certificates
 echo "deb [trusted=yes] https://ppa.gama-platform.org ./" | sudo tee -a /etc/apt/sources.list
 sudo apt update
-``` 
+sudo apt install gama-platform-jdk
+```
+
+The packages available are listed on https://ppa.gama-platform.org:
+
+- `gama-platform-jdk`: GAMA with its own JDK
+- `gama-platform`: GAMA using the JDK of the system
+- `gama-platform-alpha` and `gama-platform-jdk-alpha`: the latest pre-release, when it is more recent than the stable release. Unstable, not recommended for normal use
+
+## How it works
+
+- Only the index of the repository is hosted here, in [`public/`](public). The packages stay in the [releases of GAMA](https://github.com/gama-platform/gama/releases): [`public/_redirects`](public/_redirects) sends `download/<tag>/<file>` there.
+- The release workflow of GAMA starts [`deploy.yml`](.github/workflows/deploy.yml) with the tag of the release. It downloads the packages, updates the index with [`scripts/update_repository.py`](scripts/update_repository.py) and commits it.
+- Cloudflare Pages publishes `public/` at each commit on `main`.
+
+To publish a release by hand:
+
+```bash
+gh workflow run deploy.yml -R gama-platform/gama.ppa -f tag=<release tag>
+```
+
+## Hosting
+
+- Cloudflare Pages project connected to this repository, with no framework, an empty build command and `public` as build output directory
+- Secrets used to commit: `BOT_GH_EMAIL` and `BOT_GH_NAME` (the name and email of the bot account)

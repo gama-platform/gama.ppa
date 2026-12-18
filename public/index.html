@@ -99,15 +99,23 @@
     <br/>
 
     <ul>
-        {% for p in latest_packages %}
+        
         <li>
-            <a href="{{ p.file }}">{{ p.name }}</a>
-            <br>Architecture: {{ p.architecture }}
-            <br>Version: {{ p.version }}
-            <br>Description: {{ p.description }}
-            <br>Filename: <a href="{{ p.file }}">{{ p.debfile }}</a>
+            <a href="download/2026.12.1/GAMA_2026.12.1_Linux.deb">gama-platform</a>
+            <br>Architecture: amd64
+            <br>Version: 2026.12.1
+            <br>Description: GAMA is a modeling and simulation development environment for building spatially explicit agent-based simulations
+            <br>Filename: <a href="download/2026.12.1/GAMA_2026.12.1_Linux.deb">GAMA_2026.12.1_Linux.deb</a>
         </li>
-        {% endfor %}
+        
+        <li>
+            <a href="download/2026.12.1/GAMA_2026.12.1_Linux_with_JDK.deb">gama-platform-jdk</a>
+            <br>Architecture: amd64
+            <br>Version: 2026.12.1
+            <br>Description: GAMA is a modeling and simulation development environment for building spatially explicit agent-based simulations
+            <br>Filename: <a href="download/2026.12.1/GAMA_2026.12.1_Linux_with_JDK.deb">GAMA_2026.12.1_Linux_with_JDK.deb</a>
+        </li>
+        
     </ul>
 
     <br/>
@@ -137,43 +145,21 @@ sudo apt update</code>
 
     <hr>
 
-    {% if alpha_packages %}
-    <h2>alpha packages</h2>
-
-    <p>The following apt packages can be installed the same way as the usual ones, however these are unstable and thus not recommended</p>
-
-    <ul>
-        {% for p in alpha_packages %}
-        <li>
-            <a href="{{ p.file }}">{{ p.name }}</a>
-            <br>Architecture: {{ p.architecture }}
-            <br>Version: {{ p.version }}
-            <br>Description: {{ p.description }}
-            <br>Filename: <a href="{{ p.file }}">{{ p.debfile }}</a>
-        </li>
-        {% endfor %}
-    </ul>
-
-    <hr>
-    {% endif %}
+    
 
     <h2>All Versions</h2>
     <div class="file-list">
-    {% for p in all_packages %}
-    <div class="file-list-item"><a href="{{ p.file }}">{{ p.debfile }}</a><br></div>
-    {% endfor %}
+    
+    <div class="file-list-item"><a href="download/2026.12.1/GAMA_2026.12.1_Linux.deb">GAMA_2026.12.1_Linux.deb</a><br></div>
+    
+    <div class="file-list-item"><a href="download/2026.12.1/GAMA_2026.12.1_Linux_with_JDK.deb">GAMA_2026.12.1_Linux_with_JDK.deb</a><br></div>
+    
     </div>
 
     <script>
         function copyCode() {
-            const codeElement = document.querySelector('.copied-code');
-            const textArea = document.createElement('textarea');
-            textArea.value = codeElement.textContent;
-            document.body.appendChild(textArea);
-            textArea.select();
-            document.execCommand('copy');
-            document.body.removeChild(textArea);
-            alert('Code copied to clipboard!');
+            navigator.clipboard.writeText(document.querySelector('.copied-code').textContent)
+                .then(() => alert('Code copied to clipboard!'));
         }
     </script>
 </body>
